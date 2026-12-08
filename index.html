@@ -250,7 +250,7 @@
 
 <script>
 (() => {
-  const AUDIO_VERSION = 3;   // bump when any tracks are re-rendered
+  const AUDIO_VERSION = 4;   // bump when any tracks are re-rendered
   // One entry per song. bars = bar start times (s); boxes = [page,x0,y0,x1,y1] per bar on the score PNGs.
   const SONGS = [
     {id:'three-ships', title:'I Saw Three Ships', sub:'Traditional · 4-part arrangement', key:'i3s-mix',
@@ -261,7 +261,7 @@
     {id:'only-thing', title:'The Only Thing I Want for Christmas', sub:'Knight, Lange &amp; Porter · arr. Simon Arnott', key:'otiw-mix',
       dir:'songs/only-thing', pages:3, pdf:'only-thing.pdf', firstBar:1,
       parts:[{id:'tenor',name:'Tenor',c:'var(--tenor)'},{id:'lead',name:'Lead',c:'var(--lead)'},{id:'baritone',name:'Baritone',c:'var(--baritone)'},{id:'bass',name:'Bass',c:'var(--bass)'}],
-      bars:[0.0, 3.75, 7.5, 11.25, 15.0, 18.75, 22.5, 26.25, 30.0, 33.75, 37.5, 41.25, 45.0, 48.75, 52.5, 56.25, 60.0, 63.75, 68.063, 73.613, 77.613, 81.613],
+      bars:[0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0, 27.0, 30.0, 33.0, 36.0, 39.0, 42.0, 45.0, 48.0, 51.0, 54.451, 58.891, 62.091, 65.291],
       boxes:[[1, 0.1579, 0.1381, 0.4292, 0.4998], [1, 0.4292, 0.1381, 0.6307, 0.4998], [1, 0.6307, 0.1381, 0.7689, 0.4998], [1, 0.7689, 0.1381, 0.9283, 0.4998], [1, 0.0811, 0.559, 0.3772, 0.9209], [1, 0.3772, 0.559, 0.5502, 0.9209], [1, 0.5502, 0.559, 0.8001, 0.9209], [1, 0.8001, 0.559, 0.9283, 0.9209], [2, 0.0811, 0.0949, 0.3935, 0.4649], [2, 0.3935, 0.0949, 0.6059, 0.4649], [2, 0.6059, 0.0949, 0.9283, 0.4649], [2, 0.0811, 0.5725, 0.2907, 0.9423], [2, 0.2907, 0.5725, 0.5526, 0.9423], [2, 0.5526, 0.5725, 0.7117, 0.9423], [2, 0.7117, 0.5725, 0.9283, 0.9423], [3, 0.0811, 0.0949, 0.4189, 0.4649], [3, 0.4189, 0.0949, 0.6742, 0.4649], [3, 0.6742, 0.0949, 0.9283, 0.4649], [3, 0.0811, 0.5725, 0.3197, 0.9423], [3, 0.3197, 0.5725, 0.6168, 0.9423], [3, 0.6168, 0.5725, 0.8176, 0.9423], [3, 0.8176, 0.5725, 0.9268, 0.9423]]},
   ];
   const SONG = SONGS.find(x => '#' + x.id === location.hash) || SONGS[0];

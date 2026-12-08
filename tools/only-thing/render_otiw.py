@@ -29,7 +29,8 @@ def beat_len(b):
     if bar == 19: return [2.0, 2.0, 0.55, 60 / 60][k]                # fermata, breath, a tempo pickup
     if bar in (20, 21): return 60 / 60
     return 60 / 54 * 1.45                                            # final fermata
-BL = [beat_len(b) for b in range(NBARS * BEATS)]
+TEMPO = 80                      # main tempo (score says 64); everything scales with it
+BL = [beat_len(b) * 64 / TEMPO for b in range(NBARS * BEATS)]
 CUM = np.concatenate([[0], np.cumsum(BL)])
 
 SWING = Fr(2, 3)   # off-beat eighth lands 2/3 through the beat
