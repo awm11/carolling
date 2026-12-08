@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14161c">
-<title>I Saw Three Ships · Part Mixer</title>
-<meta name="claude:search" content="A practice mixer for a four-part choir arrangement of I Saw Three Ships. Each part (soprano, tenor, baritone, bass) has a volume fader, pan, mute and solo, with presets that bring one part forward. A transport with bar navigation and looping sits above a full-screen sheet-music viewer that highlights the current bar. Also known as learning tracks or teach tracks.">
+<title>Part Mixer</title>
+<meta name="claude:search" content="A practice mixer for four-part choir arrangements of Christmas songs: I Saw Three Ships and The Only Thing I Want for Christmas. A song picker switches between them; each part has a volume fader, pan, mute and solo, with presets that bring one part forward. A transport with bar navigation and looping sits above a full-screen sheet-music viewer that highlights the current bar. Also known as learning tracks or teach tracks.">
 <style>
   :root{
     --bg:#14161c; --panel:#1d2029; --panel2:#252935; --line:#323746;
     --text:#eef0f5; --muted:#9aa1b2;
-    --soprano:#ff8a80; --tenor:#5fb3ff; --baritone:#7ddc8a; --bass:#e57fd0;
+    --soprano:#ff8a80; --tenor:#5fb3ff; --lead:#ffb347; --baritone:#7ddc8a; --bass:#e57fd0;
     --accent:#ffffff;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -100,6 +100,15 @@
   .seek input{--c:#fff}
 
 
+  /* song picker */
+  .songs{display:flex;gap:6px;margin:0 0 14px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+  .songs::-webkit-scrollbar{display:none}
+  .song{flex:1 0 auto;min-height:44px;display:grid;place-items:center;padding:0 14px;border-radius:10px;color:var(--muted);
+    text-decoration:none;font-weight:600;font-size:.92rem;white-space:nowrap;touch-action:manipulation}
+  .song:hover{color:var(--text)}
+  .song.on{background:var(--panel2);color:var(--text);box-shadow:0 0 0 1px #5a6378 inset}
+  @media (max-width:520px){ .songs{flex-direction:column} .song{white-space:normal;text-align:center;padding:6px 10px} }
+
   /* score viewer */
   .scorecta{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0 0 14px;padding:0 18px;
     border:none;border-radius:16px;cursor:pointer;font:inherit;font-size:1.1rem;font-weight:700;color:#14161c;
@@ -153,9 +162,10 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>I Saw Three Ships <span class="sub">· part mixer</span></h1>
-    <div class="sub">Traditional · 4-part arrangement</div>
+    <h1>Part mixer</h1>
+    <div class="sub" id="songsub"></div>
   </header>
+  <nav class="songs" id="songs" aria-label="Song"></nav>
 
   <button class="scorecta" id="openScore">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -231,27 +241,41 @@
     <span class="barnum" id="sbarnum" style="min-width:3.8em;text-align:left">Bar 0</span>
     <span class="title"></span>
     <button class="btn" id="sloop" aria-pressed="false">Loop</button>
-    <a class="btn" href="score/i-saw-three-ships.pdf" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">PDF</a>
+    <a class="btn" id="pdf" href="#" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">PDF</a>
     <button class="btn" id="closeScore" aria-label="Close score">Close</button>
   </div>
   <div class="spages" id="spages"><div class="sinner" id="sinner">
-    <div class="pw" data-page="1"><img src="score/page-1.png" alt="Score page 1" loading="lazy"></div>
-    <div class="pw" data-page="2"><img src="score/page-2.png" alt="Score page 2" loading="lazy"></div>
   </div></div>
 </div>
 
 <script>
 (() => {
-  const AUDIO_VERSION = 1;   // bump when the tracks are re-rendered
-  const PARTS = [
-    {id:'soprano',  name:'Soprano',  c:'var(--soprano)'},
-    {id:'tenor',    name:'Tenor',    c:'var(--tenor)'},
-    {id:'baritone', name:'Baritone', c:'var(--baritone)'},
-    {id:'bass',     name:'Bass',     c:'var(--bass)'},
+  const AUDIO_VERSION = 2;   // bump when any tracks are re-rendered
+  // One entry per song. bars = bar start times (s); boxes = [page,x0,y0,x1,y1] per bar on the score PNGs.
+  const SONGS = [
+    {id:'three-ships', title:'I Saw Three Ships', sub:'Traditional · 4-part arrangement', key:'i3s-mix',
+      dir:'songs/three-ships', pages:2, pdf:'i-saw-three-ships.pdf', firstBar:0,
+      parts:[{id:'soprano',name:'Soprano',c:'var(--soprano)'},{id:'tenor',name:'Tenor',c:'var(--tenor)'},{id:'baritone',name:'Baritone',c:'var(--baritone)'},{id:'bass',name:'Bass',c:'var(--bass)'}],
+      bars:[0.0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.4, 6.3, 7.2, 8.1, 9.0, 9.9, 10.8, 11.7, 12.6, 13.5, 14.4, 15.3, 16.2, 17.1, 18.0, 18.9, 19.8, 20.7, 21.6, 22.5, 23.4, 24.3, 25.2, 26.1, 27.0, 27.9, 28.8],
+      boxes:[[1, 0.1494, 0.1593, 0.2849, 0.4763], [1, 0.2849, 0.1593, 0.3766, 0.4763], [1, 0.3766, 0.1593, 0.4685, 0.4763], [1, 0.4685, 0.1593, 0.5605, 0.4763], [1, 0.5605, 0.1593, 0.6525, 0.4763], [1, 0.6525, 0.1593, 0.7444, 0.4763], [1, 0.7444, 0.1593, 0.8358, 0.4763], [1, 0.8358, 0.1593, 0.9277, 0.4763], [1, 0.0811, 0.6208, 0.242, 0.9376], [1, 0.242, 0.6208, 0.3306, 0.9376], [1, 0.3306, 0.6208, 0.4214, 0.9376], [1, 0.4214, 0.6208, 0.506, 0.9376], [1, 0.506, 0.6208, 0.5889, 0.9376], [1, 0.5889, 0.6208, 0.6782, 0.9376], [1, 0.6782, 0.6208, 0.7759, 0.9376], [1, 0.7759, 0.6208, 0.8412, 0.9376], [1, 0.8412, 0.6208, 0.9277, 0.9376], [2, 0.0811, 0.0737, 0.255, 0.4776], [2, 0.255, 0.0737, 0.3518, 0.4776], [2, 0.3518, 0.0737, 0.4498, 0.4776], [2, 0.4498, 0.0737, 0.5454, 0.4776], [2, 0.5454, 0.0737, 0.641, 0.4776], [2, 0.641, 0.0737, 0.7365, 0.4776], [2, 0.7365, 0.0737, 0.8321, 0.4776], [2, 0.8321, 0.0737, 0.9277, 0.4776], [2, 0.0811, 0.5494, 0.2571, 0.9551], [2, 0.2571, 0.5494, 0.3542, 0.9551], [2, 0.3542, 0.5494, 0.4613, 0.9551], [2, 0.4613, 0.5494, 0.5587, 0.9551], [2, 0.5587, 0.5494, 0.6561, 0.9551], [2, 0.6561, 0.5494, 0.7632, 0.9551], [2, 0.7632, 0.5494, 0.8391, 0.9551], [2, 0.8391, 0.5494, 0.9262, 0.9551]]},
+    {id:'only-thing', title:'The Only Thing I Want for Christmas', sub:'Knight, Lange &amp; Porter · arr. Simon Arnott', key:'otiw-mix',
+      dir:'songs/only-thing', pages:3, pdf:'only-thing.pdf', firstBar:1,
+      parts:[{id:'tenor',name:'Tenor',c:'var(--tenor)'},{id:'lead',name:'Lead',c:'var(--lead)'},{id:'baritone',name:'Baritone',c:'var(--baritone)'},{id:'bass',name:'Bass',c:'var(--bass)'}],
+      bars:[0.0, 3.75, 7.5, 11.25, 15.0, 18.75, 22.5, 26.25, 30.0, 33.75, 37.5, 41.25, 45.0, 48.75, 52.5, 56.25, 60.0, 63.75, 68.063, 73.613, 77.613, 81.613],
+      boxes:[[1, 0.1579, 0.1381, 0.4292, 0.4998], [1, 0.4292, 0.1381, 0.6307, 0.4998], [1, 0.6307, 0.1381, 0.7689, 0.4998], [1, 0.7689, 0.1381, 0.9283, 0.4998], [1, 0.0811, 0.559, 0.3772, 0.9209], [1, 0.3772, 0.559, 0.5502, 0.9209], [1, 0.5502, 0.559, 0.8001, 0.9209], [1, 0.8001, 0.559, 0.9283, 0.9209], [2, 0.0811, 0.0949, 0.3935, 0.4649], [2, 0.3935, 0.0949, 0.6059, 0.4649], [2, 0.6059, 0.0949, 0.9283, 0.4649], [2, 0.0811, 0.5725, 0.2907, 0.9423], [2, 0.2907, 0.5725, 0.5526, 0.9423], [2, 0.5526, 0.5725, 0.7117, 0.9423], [2, 0.7117, 0.5725, 0.9283, 0.9423], [3, 0.0811, 0.0949, 0.4189, 0.4649], [3, 0.4189, 0.0949, 0.6742, 0.4649], [3, 0.6742, 0.0949, 0.9283, 0.4649], [3, 0.0811, 0.5725, 0.3197, 0.9423], [3, 0.3197, 0.5725, 0.6168, 0.9423], [3, 0.6168, 0.5725, 0.8176, 0.9423], [3, 0.8176, 0.5725, 0.9268, 0.9423]]},
   ];
-  // Bar start times (seconds); index 0 = the pickup bar, numbered 0 in the score
-  const FIRST_BAR = 0;
-  const BARS = [0.0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.4, 6.3, 7.2, 8.1, 9.0, 9.9, 10.8, 11.7, 12.6, 13.5, 14.4, 15.3, 16.2, 17.1, 18.0, 18.9, 19.8, 20.7, 21.6, 22.5, 23.4, 24.3, 25.2, 26.1, 27.0, 27.9, 28.8];
+  const SONG = SONGS.find(x => '#' + x.id === location.hash) || SONGS[0];
+  window.addEventListener('hashchange', () => location.reload());   // switching song = fresh page for that song
+  const PARTS = SONG.parts, BARS = SONG.bars, FIRST_BAR = SONG.firstBar;
+  document.title = SONG.title.replace(/&amp;/g,'&') + ' · Part Mixer';
+  document.querySelector('h1').innerHTML = SONG.title + ' <span class="sub">· part mixer</span>';
+  document.querySelector('#songsub').innerHTML = SONG.sub;
+  document.querySelector('#songs').innerHTML = SONGS.map(x =>
+    `<a class="song${x === SONG ? ' on' : ''}" href="#${x.id}"${x === SONG ? ' aria-current="page"' : ''}>${x.title}</a>`).join('');
+  document.querySelector('#pdf').href = SONG.dir + '/score/' + SONG.pdf;
+  document.querySelector('#score .title').innerHTML = SONG.title;
+  document.querySelector('#sinner').innerHTML = Array.from({length:SONG.pages}, (_, i) =>
+    `<div class="pw" data-page="${i+1}"><img src="${SONG.dir}/score/page-${i+1}.png" alt="Score page ${i+1}" width="1653" height="2339" style="height:auto" loading="lazy"></div>`).join('');
 
   // Volume slider 0..100 -> gain (v/100)^2 ; 45 ≈ 0.2 gain (≈ -14 dB), 100 = unity
   const FEAT = {vol:100, pan:35}, BACK = {vol:45, pan:-35};
@@ -267,8 +291,8 @@
 
   const $ = s => document.querySelector(s);
   const store = {
-    get(){ try { return JSON.parse(localStorage.getItem('i3s-mix') || 'null'); } catch(e){ return null; } },
-    set(v){ try { localStorage.setItem('i3s-mix', JSON.stringify(v)); } catch(e){} }
+    get(){ try { return JSON.parse(localStorage.getItem(SONG.key) || 'null'); } catch(e){ return null; } },
+    set(v){ try { localStorage.setItem(SONG.key, JSON.stringify(v)); } catch(e){} }
   };
   let state = store.get() || {mix: presetValues('full'), preset:'full'};
 
@@ -367,7 +391,7 @@
       master.connect(comp).connect(ctx.destination);
       let done = 0;
       await Promise.all(PARTS.map(async p => {
-        const r = await fetch('audio/' + p.id + '.mp3?v=' + AUDIO_VERSION);
+        const r = await fetch(SONG.dir + '/audio/' + p.id + '.mp3?v=' + AUDIO_VERSION);
         if (!r.ok) throw new Error(p.id + '.mp3 ' + r.status);
         const ab = await r.arrayBuffer();
         buffers[p.id] = await new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej));
@@ -544,7 +568,7 @@
   sp.addEventListener('dblclick', e => setZoom(zs > 1.05 ? 1 : 2, e.clientX, e.clientY));
 
   // ---------- bar highlight on the score ----------
-  const BOXES = [[1, 0.1494, 0.1593, 0.2849, 0.4763], [1, 0.2849, 0.1593, 0.3766, 0.4763], [1, 0.3766, 0.1593, 0.4685, 0.4763], [1, 0.4685, 0.1593, 0.5605, 0.4763], [1, 0.5605, 0.1593, 0.6525, 0.4763], [1, 0.6525, 0.1593, 0.7444, 0.4763], [1, 0.7444, 0.1593, 0.8358, 0.4763], [1, 0.8358, 0.1593, 0.9277, 0.4763], [1, 0.0811, 0.6208, 0.242, 0.9376], [1, 0.242, 0.6208, 0.3306, 0.9376], [1, 0.3306, 0.6208, 0.4214, 0.9376], [1, 0.4214, 0.6208, 0.506, 0.9376], [1, 0.506, 0.6208, 0.5889, 0.9376], [1, 0.5889, 0.6208, 0.6782, 0.9376], [1, 0.6782, 0.6208, 0.7759, 0.9376], [1, 0.7759, 0.6208, 0.8412, 0.9376], [1, 0.8412, 0.6208, 0.9277, 0.9376], [2, 0.0811, 0.0737, 0.255, 0.4776], [2, 0.255, 0.0737, 0.3518, 0.4776], [2, 0.3518, 0.0737, 0.4498, 0.4776], [2, 0.4498, 0.0737, 0.5454, 0.4776], [2, 0.5454, 0.0737, 0.641, 0.4776], [2, 0.641, 0.0737, 0.7365, 0.4776], [2, 0.7365, 0.0737, 0.8321, 0.4776], [2, 0.8321, 0.0737, 0.9277, 0.4776], [2, 0.0811, 0.5494, 0.2571, 0.9551], [2, 0.2571, 0.5494, 0.3542, 0.9551], [2, 0.3542, 0.5494, 0.4613, 0.9551], [2, 0.4613, 0.5494, 0.5587, 0.9551], [2, 0.5587, 0.5494, 0.6561, 0.9551], [2, 0.6561, 0.5494, 0.7632, 0.9551], [2, 0.7632, 0.5494, 0.8391, 0.9551], [2, 0.8391, 0.5494, 0.9262, 0.9551]];   // per bar: [page, x0, y0, x1, y1] as fractions of the page image
+  const BOXES = SONG.boxes;   // per bar: [page, x0, y0, x1, y1] as fractions of the page image
   const hl = document.createElement('div'); hl.className = 'hl'; hl.hidden = true;
   let hlBar = -1, userScrollAt = 0;
   ['touchstart','wheel','mousedown'].forEach(ev => sp.addEventListener(ev, () => { userScrollAt = Date.now(); }, {passive:true}));
@@ -589,6 +613,8 @@
     const i = BOXES.findIndex(b => b[0] === pg && x >= b[1] && x <= b[3] && y >= b[2] && y <= b[4]);
     if (i >= 0){ if (loopOn && (i < la || i > lb)) setLoop(false); userScrollAt = 0; seek(BARS[i]); updateHighlight(true); }
   });
+  // re-centre on the current bar once a page image has loaded (layout can shift until then)
+  si.querySelectorAll('img').forEach(im => im.addEventListener('load', () => { if (!scoreEl.hidden) updateHighlight(true); }));
   scoreReady = true;
   ['gesturestart','gesturechange'].forEach(ev => scoreEl.addEventListener(ev, e => e.preventDefault()));  // stop iOS page zoom
 
