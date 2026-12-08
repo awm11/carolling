@@ -273,7 +273,7 @@
   let state = store.get() || {mix: presetValues('full'), preset:'full'};
 
   let ctx, master, buffers = {}, nodes = {}, sources = [];
-  let playing = false, startCtxTime = 0, offset = 0, duration = 0, raf;
+  let playing = false, startCtxTime = 0, startPos = 0, offset = 0, duration = 0, raf;
   let loopOn = false, loopA = 0, loopB = 0;
 
   // ---------- UI ----------
@@ -400,12 +400,13 @@
       s.connect(nodes[p.id].gain); s.start(when, pos); return s;
     });
     sources[0].onended = () => { if (playing && sources.length && curTime() >= duration - 0.1) { pause(); offset = 0; tick(); } };
-    startCtxTime = when - pos; playing = true;
+    startCtxTime = when - pos; startPos = pos; playing = true;
     setPlayIcon(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   function stopSources(){ sources.forEach(s => { try{ s.onended = null; s.stop(); }catch(e){} }); sources = []; }
   function pause(){ offset = curTime(); stopSources(); playing = false; setPlayIcon(); }
-  function curTime(){ return playing ? Math.max(0, ctx.currentTime - startCtxTime) : offset; }
+  // clamp to the start position: during the 50 ms scheduling lead-in the clock would read just before it (previous bar)
+  function curTime(){ return playing ? Math.max(startPos, ctx.currentTime - startCtxTime) : offset; }
   function seek(t){ offset = Math.max(0, Math.min(t, duration)); if (playing) startAt(offset); tick(); }
 
   function loop(){
@@ -554,7 +555,9 @@
     Object.assign(hl.style, {left:(b[1]*100)+'%', top:(b[2]*100)+'%', width:((b[3]-b[1])*100)+'%', height:((b[4]-b[2])*100)+'%'});
     hl.hidden = false;
     if (follow && !scoreEl.hidden && Date.now() - userScrollAt > 3000){
-      const r = hl.getBoundingClientRect(), v = sp.getBoundingClientRect();
+      // measure the target box, not .hl, which may still be mid-transition from the old bar
+      const pr = pw.getBoundingClientRect(), v = sp.getBoundingClientRect();
+      const r = {left:pr.left + b[1]*pr.width, right:pr.left + b[3]*pr.width, top:pr.top + b[2]*pr.height, bottom:pr.top + b[4]*pr.height};
       const offV = r.top < v.top + 8 || r.bottom > v.bottom - 8, offH = r.left < v.left || r.right > v.right;
       if (offV || offH){
         sp.scrollTo({
