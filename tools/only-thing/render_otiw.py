@@ -1,11 +1,13 @@
-"""Render The Only Thing I Want for Christmas from score_data.py: swing, rall., fermatas.
+"""Render The Only Thing I Want for Christmas from its MusicXML: swing, rall., fermatas.
 Same formant voice synth and mix spec as the I Saw Three Ships render."""
 import numpy as np, subprocess, os, json, sys
 from fractions import Fraction as Fr
 from scipy.io import wavfile
 from scipy.signal import fftconvolve
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from score_data import PARTS as SRC, parse_part, NBARS, BEATS
+from musicxml import read
+NBARS, BEATS = 22, 4
+XML = os.environ.get('XML', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'only-thing.musicxml'))
 
 SR = 44100
 SONG = 'The_Only_Thing_I_Want_for_Christmas'
@@ -60,7 +62,9 @@ def voice(part, f0, dur, vel=80):
     env *= 1 + 0.04 * np.sin(2 * np.pi * 0.7 * t + rng.uniform(0, 6.28))
     return y * env * (0.55 + 0.45 * vel / 127)
 
-notes = {pid: parse_part(SRC[pid]) for pid, _ in ORDER}
+_x = read(XML)   # notes from Score Blimey's MusicXML export (checked against the PDF)
+notes = {pid: _x[pid] for pid, _ in ORDER}
+assert all(max(n[1] for n in v) == NBARS * BEATS for v in notes.values())
 total = CUM[-1] + 1.8
 N = int(total * SR)
 dry = {}
