@@ -296,6 +296,8 @@
     set(v){ try { localStorage.setItem(SONG.key, JSON.stringify(v)); } catch(e){} }
   };
   let state = store.get() || {mix: presetValues('full'), preset:'full'};
+  // If saved state has stale part IDs (e.g. after rename), reset to defaults
+  if (!state.mix || !PARTS.every(p => state.mix[p.id])) { state.mix = presetValues('full'); state.preset = 'full'; }
   if (state.preset === 'full') state.mix = presetValues('full');   // a saved 'Full mix' follows the song's current defaults
 
   let ctx, master, buffers = {}, nodes = {}, sources = [];
