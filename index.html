@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14161c">
 <title>Part Mixer</title>
-<meta name="claude:search" content="A practice mixer for four-part choir arrangements of Christmas songs: I Saw Three Ships and The Only Thing I Want for Christmas. A song picker switches between them; each part has a volume fader, pan, mute and solo, with presets that bring one part forward. A transport with bar navigation and looping sits above a full-screen sheet-music viewer that highlights the current bar. Also known as learning tracks or teach tracks.">
+<meta name="claude:search" content="A practice mixer for four-part choir arrangements of Christmas songs: I Saw Three Ships, The Only Thing I Want for Christmas and O Come All Ye Faithful. A song picker switches between them; each part has a volume fader, pan, mute and solo, with presets that bring one part forward. A transport with bar navigation and looping sits above a full-screen sheet-music viewer that highlights the current bar. Also known as learning tracks or teach tracks.">
 <style>
   :root{
     --bg:#14161c; --panel:#1d2029; --panel2:#252935; --line:#323746;
@@ -250,7 +250,7 @@
 
 <script>
 (() => {
-  const AUDIO_VERSION = 10;   // bump when any tracks are re-rendered
+  const AUDIO_VERSION = 11;   // bump when any tracks are re-rendered
   // One entry per song. bars = bar start times (s); boxes = [page,x0,y0,x1,y1] per bar on the score PNGs.
   const SONGS = [
     {id:'three-ships', title:'I Saw Three Ships', sub:'Traditional · 4-part arrangement', key:'i3s-mix',
@@ -264,6 +264,11 @@
       parts:[{id:'tenor',name:'Tenor',c:'var(--tenor)'},{id:'lead',name:'Lead',c:'var(--lead)'},{id:'baritone',name:'Baritone',c:'var(--baritone)'},{id:'bass',name:'Bass',c:'var(--bass)'}],
       bars:[0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0, 27.0, 30.0, 33.0, 36.0, 39.0, 42.0, 45.0, 48.0, 51.0, 54.451, 58.891, 62.091, 65.291],
       boxes:[[1, 0.1579, 0.1381, 0.4292, 0.4998], [1, 0.4292, 0.1381, 0.6307, 0.4998], [1, 0.6307, 0.1381, 0.7689, 0.4998], [1, 0.7689, 0.1381, 0.9283, 0.4998], [1, 0.0811, 0.559, 0.3772, 0.9209], [1, 0.3772, 0.559, 0.5502, 0.9209], [1, 0.5502, 0.559, 0.8001, 0.9209], [1, 0.8001, 0.559, 0.9283, 0.9209], [2, 0.0811, 0.0949, 0.3935, 0.4649], [2, 0.3935, 0.0949, 0.6059, 0.4649], [2, 0.6059, 0.0949, 0.9283, 0.4649], [2, 0.0811, 0.5725, 0.2907, 0.9423], [2, 0.2907, 0.5725, 0.5526, 0.9423], [2, 0.5526, 0.5725, 0.7117, 0.9423], [2, 0.7117, 0.5725, 0.9283, 0.9423], [3, 0.0811, 0.0949, 0.4189, 0.4649], [3, 0.4189, 0.0949, 0.6742, 0.4649], [3, 0.6742, 0.0949, 0.9283, 0.4649], [3, 0.0811, 0.5725, 0.3197, 0.9423], [3, 0.3197, 0.5725, 0.6168, 0.9423], [3, 0.6168, 0.5725, 0.8176, 0.9423], [3, 0.8176, 0.5725, 0.9268, 0.9423]]},
+    {id:'o-come', title:'O Come, All Ye Faithful', sub:'J. F. Wade · Adeste Fideles', key:'ocayf-mix',
+      dir:'songs/o-come', pages:1, pdf:'o-come.pdf', firstBar:1,
+      parts:[{id:'tenor',name:'Tenor',c:'var(--tenor)'},{id:'lead',name:'Lead',c:'var(--lead)'},{id:'baritone',name:'Baritone',c:'var(--baritone)'},{id:'bass',name:'Bass',c:'var(--bass)'}],
+      bars:[0.0,2.4,4.8,7.2,9.6,12.0,14.4,16.8,19.2,21.6,24.0,26.4,28.8,31.2,33.6,36.0,38.4,40.8,43.2,45.6,48.0],
+      boxes:[[1,0.135,0.142,0.330,0.288],[1,0.330,0.142,0.525,0.288],[1,0.525,0.142,0.740,0.288],[1,0.740,0.142,0.968,0.288],[1,0.135,0.313,0.419,0.467],[1,0.419,0.313,0.627,0.467],[1,0.627,0.313,0.816,0.467],[1,0.816,0.313,0.968,0.467],[1,0.135,0.494,0.396,0.648],[1,0.396,0.494,0.558,0.648],[1,0.558,0.494,0.746,0.648],[1,0.746,0.494,0.968,0.648],[1,0.135,0.670,0.415,0.792],[1,0.415,0.670,0.585,0.792],[1,0.585,0.670,0.790,0.792],[1,0.790,0.670,0.968,0.792],[1,0.135,0.840,0.437,0.957],[1,0.437,0.840,0.625,0.957],[1,0.625,0.840,0.790,0.957],[1,0.790,0.840,0.968,0.957]]},
   ];
   const SONG = SONGS.find(x => '#' + x.id === location.hash) || SONGS[0];
   window.addEventListener('hashchange', () => location.reload());   // switching song = fresh page for that song
