@@ -250,7 +250,7 @@
 
 <script>
 (() => {
-  const AUDIO_VERSION = 11;   // bump when any tracks are re-rendered
+  const AUDIO_VERSION = 12;   // bump when any tracks are re-rendered
   // One entry per song. bars = bar start times (s); boxes = [page,x0,y0,x1,y1] per bar on the score PNGs.
   const SONGS = [
     {id:'three-ships', title:'I Saw Three Ships', sub:'Traditional · 4-part arrangement', key:'i3s-mix',
@@ -267,7 +267,7 @@
     {id:'o-come', title:'O Come, All Ye Faithful', sub:'J. F. Wade · Adeste Fideles', key:'ocayf-mix',
       dir:'songs/o-come', pages:1, pdf:'o-come.pdf', firstBar:1,
       parts:[{id:'tenor',name:'Tenor',c:'var(--tenor)'},{id:'lead',name:'Lead',c:'var(--lead)'},{id:'baritone',name:'Baritone',c:'var(--baritone)'},{id:'bass',name:'Bass',c:'var(--bass)'}],
-      bars:[0.0,2.4,4.8,7.2,9.6,12.0,14.4,16.8,19.2,21.6,24.0,26.4,28.8,31.2,33.6,36.0,38.4,40.8,43.2,45.6,48.0],
+      bars:[2.6,4.97,7.34,9.71,12.08,14.45,16.82,19.19,21.56,23.93,26.3,28.67,31.04,33.41,35.78,38.15,40.52,42.89,45.26,47.63,50.0],
       boxes:[[1,0.135,0.142,0.330,0.288],[1,0.330,0.142,0.525,0.288],[1,0.525,0.142,0.740,0.288],[1,0.740,0.142,0.968,0.288],[1,0.135,0.313,0.419,0.467],[1,0.419,0.313,0.627,0.467],[1,0.627,0.313,0.816,0.467],[1,0.816,0.313,0.968,0.467],[1,0.135,0.494,0.396,0.648],[1,0.396,0.494,0.558,0.648],[1,0.558,0.494,0.746,0.648],[1,0.746,0.494,0.968,0.648],[1,0.135,0.670,0.415,0.792],[1,0.415,0.670,0.585,0.792],[1,0.585,0.670,0.790,0.792],[1,0.790,0.670,0.968,0.792],[1,0.135,0.840,0.437,0.957],[1,0.437,0.840,0.625,0.957],[1,0.625,0.840,0.790,0.957],[1,0.790,0.840,0.968,0.957]]},
   ];
   const SONG = SONGS.find(x => '#' + x.id === location.hash) || SONGS[0];
