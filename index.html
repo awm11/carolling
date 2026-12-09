@@ -284,7 +284,8 @@
   function presetValues(pid){
     const o = {};
     PARTS.forEach(p => {
-      if (pid === 'full') o[p.id] = {vol:(SONG.full && SONG.full[p.id]) || 85, pan:0, mute:false, solo:false};
+      const FULL_PAN = {tenor:-35, lead:10, baritone:35, bass:-10};
+      if (pid === 'full') o[p.id] = {vol:(SONG.full && SONG.full[p.id]) || 85, pan:FULL_PAN[p.id]||0, mute:false, solo:false};
       else o[p.id] = Object.assign({mute:false, solo:false}, p.id === pid ? FEAT : BACK);
     });
     return o;
